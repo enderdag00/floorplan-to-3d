@@ -6,3 +6,4 @@ __pycache__/
 *.zip
 cubicasa5k/
 turk_planlari/
+app/weights/*.json

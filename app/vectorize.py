@@ -18,16 +18,27 @@ def _clean(mask):
             area = st[:, cv2.CC_STAT_AREA]
             small = area < 0.3 * np.median(area[1:][area[1:] > 20] if (area[1:] > 20).any() else area[1:])
             small[0] = False
-            # Duvarın içindeki leke duvara, dışındaki arka plana döner
-            near = cv2.dilate((mask == WALL).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+            # İki ucu da duvara değen leke duvarı tamamlar, diğerleri silinir
             for i in np.where(small)[0]:
+                x, y, w, h = st[i, :4]
                 reg = lab == i
-                mask[reg] = WALL if near[reg].mean() > 0.5 else BG
+                mask[reg] = BG
+                g = 3
+                if w >= h:
+                    ends = (mask[y:y + h, max(0, x - g):x], mask[y:y + h, x + w:x + w + g])
+                else:
+                    ends = (mask[max(0, y - g):y, x:x + w], mask[y + h:y + h + g, x:x + w])
+                if all((e > 0).any() for e in ends):
+                    mask[reg] = WALL
     solid = (mask > 0).astype(np.uint8)
     closed = cv2.morphologyEx(solid, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(closed, connectivity=8)
     keep = np.zeros(n, bool)
     keep[1:] = st[1:, cv2.CC_STAT_AREA] > (L * 0.02) ** 2
+    # Ana yapıdan kopuk kısa parçalar çoğunlukla mobilyadır
+    main = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])) if n > 1 else 0
+    span = np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT])
+    keep &= (span > 0.2 * L) | (np.arange(n) == main)
     # Duvara bağlı olmayan kapı/pencere lekeleri gürültüdür
     wall_px = np.bincount(lab[mask == WALL], minlength=n)
     keep &= wall_px > 0.3 * st[:, cv2.CC_STAT_AREA]
@@ -127,7 +138,7 @@ def vectorize(mask, meters_per_px=None):
         scale, source = DOOR_WIDTH_M / float(np.median([d[1] for d in doors])), "kapı"
     else:
         ys, xs = np.where(m > 0)
-        scale, source = 10.0 / max(np.ptp(xs), np.ptp(ys), 1), "varsayılan"
+        scale, source = 10.0 / float(max(np.ptp(xs), np.ptp(ys), 1)), "varsayılan"
 
     # Kabul edilen açıklıklar duvardan düşülür, elenen parçalar duvar sayılır
     holes = np.zeros_like(m)

@@ -22,11 +22,26 @@ Classes: background, wall, door, window.
 
 Both are trained with the same data, augmentation, loss (weighted cross-entropy + Dice), optimizer and number of epochs. The best epoch is chosen on the validation set; the test set is used once at the end.
 
+## Results
+
+IoU on the 400 test plans of CubiCasa5k:
+
+| Model | Wall | Door | Window | mIoU (4 classes) | mIoU (no background) |
+|---|---|---|---|---|---|
+| `unet` | 0.708 | 0.608 | 0.711 | 0.751 | 0.676 |
+| `resnet34` | 0.728 | 0.627 | 0.729 | 0.766 | 0.695 |
+
+![Training curves](results/training_curves.png)
+
+Each model was trained once (15 epochs, seed 42), so small differences should not be over-interpreted. The app also averages predictions over four image orientations; the table does not include this step.
+
 ## Repository
 
 | Path | Content |
 |---|---|
-| `training/train_segmentation.ipynb` | Data preparation, training, evaluation (Google Colab, T4 GPU) |
+| `training/train_segmentation.ipynb` | Data preparation, training, evaluation; executed for `unet` and the final comparison |
+| `training/train_segmentation_resnet34.ipynb` | Same notebook, executed for `resnet34` |
+| `results/` | Test metrics and training history (JSON), training curves |
 | `app/model.py` | Network definitions and prediction |
 | `app/vectorize.py` | Mask to wall, door, window and room polygons |
 | `app/main.py` | FastAPI server |
@@ -44,11 +59,11 @@ python main.py
 
 On Windows, double-click `app/baslat.bat` instead. The browser opens at `http://localhost:8000`.
 
-Trained weights (`best_*.pt`) are not stored in git. Put them in `app/weights/`. If there are several, the one with the best validation score is used. Without weights, only the built-in sample ("Örnek evi aç") works. That sample is a hand-made mask, not a model prediction.
+Trained weights (`best_*.pt`) are not stored in git. Download `best_resnet34.pt` from the [Releases](https://github.com/enderdag00/floorplan-to-3d/releases) page and put it in `app/weights/`. If there are several, the one with the best validation score is used. Without weights, only the built-in sample ("Örnek evi aç") works. That sample is a hand-made mask, not a model prediction.
 
 ## Train
 
-Open the notebook in Google Colab, select a T4 GPU and run the cells in order. The dataset (5.5 GB) is downloaded from Zenodo. Checkpoints and figures are written to Google Drive.
+Open the notebook in Google Colab, select a T4 GPU and run the cells in order. `MODELLER` in the settings cell selects which models to train. The dataset (5.5 GB) is downloaded from Zenodo. Checkpoints and figures are written to Google Drive.
 
 ## Limitations
 

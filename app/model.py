@@ -73,10 +73,27 @@ def load_checkpoint(path):
 
 
 @torch.no_grad()
-def predict_mask(model, rgb, up=2):
-    """RGB görüntü -> sınıf maskesi. Maske, tuvalin dolgusuz kısmının `up` katı çözünürlüktedir."""
-    canvas, (_, x0, y0, nw, nh) = letterbox(rgb)
+def predict_mask(model, rgb, up=2, tta=True):
+    """RGB görüntü -> sınıf maskesi (görüntünün küçültülmüş halinin `up` katı çözünürlükte).
+
+    tta: görüntü 4 yönde okunup olasılıkların ortalaması alınır. Notebook'taki test
+    sonuçları tta olmadan ölçülmüştür.
+    """
+    # Kenara dayanan çizimlerde dış duvar bozuluyor, çevresine beyaz boşluk eklenir
+    pad = round(max(rgb.shape[:2]) * 0.05)
+    rgb = cv2.copyMakeBorder(rgb, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(255, 255, 255))
+    canvas, (s, x0, y0, nw, nh) = letterbox(rgb)
     x = torch.from_numpy(((canvas / 255.0 - MEAN) / STD).astype(np.float32)).permute(2, 0, 1)[None]
-    logits = model(x)[:, :, y0:y0 + nh, x0:x0 + nw]
-    logits = nn.functional.interpolate(logits, scale_factor=up, mode="bilinear", align_corners=False)
-    return logits.argmax(1)[0].byte().numpy()
+    prob = 0
+    for k in (range(4) if tta else (0,)):
+        v = torch.rot90(x, k, (2, 3))
+        if k % 2:
+            v = v.flip(3)
+        z = model(v).softmax(1)
+        if k % 2:
+            z = z.flip(3)
+        prob = prob + torch.rot90(z, -k, (2, 3))
+    m = round(pad * s)
+    prob = prob[:, :, y0 + m:y0 + nh - m, x0 + m:x0 + nw - m]
+    prob = nn.functional.interpolate(prob, scale_factor=up, mode="bilinear", align_corners=False)
+    return prob.argmax(1)[0].byte().numpy()
