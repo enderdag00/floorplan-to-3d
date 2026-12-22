@@ -1,0 +1,1 @@
+Eğitimden çıkan best_unet.pt ve best_resnet34.pt dosyalarını bu klasöre koyun.
