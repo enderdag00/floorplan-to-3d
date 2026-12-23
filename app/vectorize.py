@@ -178,6 +178,7 @@ def vectorize(mask, meters_per_px=None):
     rooms.sort(key=lambda r: -r["area"])
     return {
         "meters_per_px": scale, "scale_source": source,
+        "origin_px": [float(ox), float(oy)],  # sahnenin (0, 0) noktası, maske pikseli olarak
         "size_m": [round(float(np.ptp(xs)) * scale, 1), round(float(np.ptp(ys)) * scale, 1)],
         "walls": [poly(g) for g in walls],
         "doors": [{"outer": [pt(p) for p in b], "width": round(l * scale, 2)} for b, l, _ in doors],

@@ -75,6 +75,14 @@ def sample(meters_per_px: float | None = None):
     return respond(mask, meters_per_px, "örnek")
 
 
+@app.middleware("http")
+async def no_stale_cache(request, call_next):
+    """Tarayıcı güncellenen arayüz dosyalarının eskisini göstermesin."""
+    r = await call_next(request)
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True))
 
 def open_browser():

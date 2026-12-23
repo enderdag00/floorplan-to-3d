@@ -61,6 +61,14 @@ On Windows, double-click `app/baslat.bat` instead. The browser opens at `http://
 
 Trained weights (`best_*.pt`) are not stored in git. Download `best_resnet34.pt` from the [Releases](https://github.com/enderdag00/floorplan-to-3d/releases) page and put it in `app/weights/`. If there are several, the one with the best validation score is used. Without weights, only the built-in sample ("Örnek evi aç") works. That sample is a hand-made mask, not a model prediction.
 
+### Using the viewer
+
+- **Maket / Üstten / İçinde gez** switch between the model view, the top view and walking (keys 1, 2, 3).
+- While walking, use W A S D and drag to look around. Click the floor or the 2D plan to walk there; the plan shows your live position and view direction.
+- **Evi dolaş** (key T) gives an automatic tour of the detected rooms that can be reached.
+- **Ölçü gir** sets the scale from one known length. Room names can be edited in the list.
+- The toolbar has sunlight, the plan projected on the floor, PNG export and GLB export.
+
 ## Train
 
 Open the notebook in Google Colab, select a T4 GPU and run the cells in order. `MODELLER` in the settings cell selects which models to train. The dataset (5.5 GB) is downloaded from Zenodo. Checkpoints and figures are written to Google Drive.
@@ -74,4 +82,4 @@ Open the notebook in Google Colab, select a T4 GPU and run the cells in order. `
 ## Credits
 
 - Dataset: A. Kalervo, J. Ylioinas, M. Häikiö, A. Karhu, J. Kannala, "CubiCasa5K: A Dataset and an Improved Multi-Task Model for Floorplan Image Analysis", SCIA 2019. Licensed CC BY-NC 4.0; not included here.
-- [segmentation_models.pytorch](https://github.com/qubvel-org/segmentation_models.pytorch), [Three.js](https://threejs.org) (MIT)
+- [segmentation_models.pytorch](https://github.com/qubvel-org/segmentation_models.pytorch), [Three.js](https://threejs.org) (MIT), [Barlow](https://github.com/jpt/barlow) typeface (OFL)

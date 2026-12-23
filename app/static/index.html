@@ -1,120 +1,98 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kat Planından 3B Ev</title>
-<style>
-:root{--bg:#e6ebec;--panel:#f7f9f9;--ink:#17252b;--soft:#51646c;--line:#c5d0d3;--wall:#17252b;--door:#e07020;--win:#2471d6;--go:#17252b}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;height:100vh;display:grid;grid-template-columns:400px 1fr;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:22px;overflow:auto;display:flex;flex-direction:column;gap:18px}
-h1{font-size:23px;line-height:1.2;margin:0;letter-spacing:-.01em}h2{font-size:15px;margin:0 0 6px}p{margin:0;color:var(--soft)}
-button,.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 14px;border-radius:4px;cursor:pointer;display:inline-block}
-button:hover,.btn:hover{background:#dfe7e9}.main{background:var(--go);color:#fff}.main:hover{background:#2b414a}
-button[aria-pressed=true]{background:var(--ink);color:#fff}button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid #7fb0ee;outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#drop{border:1.5px dashed #8fa1a8;border-radius:4px;padding:18px;display:grid;gap:12px;justify-items:start}#drop.over{background:#dbe8f8;border-color:var(--win)}
-#file{position:absolute;opacity:0;width:1px;height:1px}
-#plan{position:relative;background:#fff;border:1px solid var(--line)}#plan img{display:block;width:100%}#plan #ov,#plan svg{position:absolute;inset:0;width:100%;height:100%}#plan.pick{cursor:crosshair}
-.key{display:flex;gap:14px;font-size:14px;margin-top:8px}.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
-input[type=number]{font:inherit;width:90px;padding:8px;border:1px solid #8fa1a8;border-radius:4px;background:#fff}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
-tr.r{cursor:pointer}tr.r:hover,tr.on{background:#dbe8f8}
-#msg{padding:10px 12px;border-radius:4px;background:#dbe8f8;color:var(--ink)}#msg.err{background:#f8ddd2}
-main{position:relative;min-width:0;overflow:hidden}canvas{display:block}#view{position:absolute;inset:0}
-#tools{position:absolute;left:18px;top:18px}#tools button{background:var(--panel)}#tools button[aria-pressed=true]{background:var(--ink)}
-#hint{position:absolute;left:18px;bottom:16px;background:var(--panel);padding:7px 12px;border-radius:4px;color:var(--ink)}
-#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:18px;color:var(--soft);padding:40px}
-.tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--panel);padding:2px 7px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
-@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:auto 70vh;height:auto}aside{border-right:0}}
-</style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
-<body>
-<aside>
-  <div><h1>Kat Planından 3B Ev</h1><p id="status">Model kontrol ediliyor</p></div>
-  <div id="drop"><span>Kat planı görselini buraya sürükle</span>
-    <div class="row"><label class="btn main">Plan seç<input id="file" type="file" accept="image/png,image/jpeg"></label><button id="sample">Örnek evi aç</button></div></div>
-  <div id="msg" role="status" hidden></div>
-  <section id="res" hidden>
-    <h2>Tanınan plan</h2>
-    <div id="plan"><img id="img" alt="Yüklenen kat planı"><img id="ov" alt=""><svg id="pts" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
-    <div class="key"><span><i style="background:var(--wall)"></i>Duvar</span><span><i style="background:var(--door)"></i>Kapı</span><span><i style="background:var(--win)"></i>Pencere</span></div>
-    <div class="row" style="margin-top:10px"><button id="tog" aria-pressed="true">Tahmini göster</button></div>
-  </section>
-  <section id="sc" hidden><h2>Ölçek</h2><p id="sctxt"></p>
-    <div class="row" style="margin-top:8px"><button id="pick">Planda ölçü göster</button><span id="lenbox" class="row" hidden><input id="len" type="number" min="0.1" step="0.01" aria-label="İki nokta arası metre" placeholder="metre"><button id="apply" class="main">Uygula</button></span></div></section>
-  <section id="rm" hidden><h2>Odalar</h2><table id="rooms"></table></section>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-stage="start">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-cube" viewBox="0 0 20 20"><path d="M10 2.5 16.5 6v8L10 17.5 3.5 14V6zM3.5 6 10 9.500 16.500 6M10 9.500v8"/></symbol>
+  <symbol id="i-top" viewBox="0 0 20 20"><path d="M3 3.5h14v13H3zM3 10h6M12 10h5M9 3.5V10M12 10v6.500"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 20 20"><circle cx="10" cy="4" r="1.800"/><path d="M10 7.500v4.500l-3 5M10 12l3 5M6.500 10.500 10 8l3.5 2.500"/></symbol>
+  <symbol id="i-tour" viewBox="0 0 20 20"><circle cx="4.500" cy="15.500" r="2"/><circle cx="15.500" cy="4.500" r="2"/><path d="M6.500 15.500H13a2.750 2.750 0 0 0 0-5.500H7a2.750 2.750 0 0 1 0-5.500h6.500"/></symbol>
+  <symbol id="i-view" viewBox="0 0 20 20"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 20 20"><path d="M10 3v9M6.500 8.500 10 12l3.5-3.5M3.5 13v3.5h13V13"/></symbol>
+  <symbol id="i-full" viewBox="0 0 20 20"><path d="M3.5 7.500v-4h4M12.500 3.5h4v4M16.500 12.500v4h-4M7.500 16.500h-4v-4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 20 20"><path d="M3 4h14v12H3zM8 4v12"/></symbol>
+</defs></svg>
+
+<main id="stage">
+  <div id="view"></div>
+  <div id="tags" aria-hidden="true"></div>
+</main>
+
+<section id="start">
+  <div id="sheet">
+    <h1>Kat planını bırak, evin içinde gez</h1>
+    <p>Model duvarları, kapıları ve pencereleri bulur. Ev, çizimin üstünde yükselir.</p>
+    <div class="row">
+      <label class="btn primary">Plan seç<input class="file" type="file" accept="image/png,image/jpeg"></label>
+      <button class="btn" data-sample>Örnek evi aç</button>
+    </div>
+    <p class="fine">PNG veya JPG. Tek katlı, tam tepeden çizilmiş planlarda en iyi sonucu verir.</p>
+  </div>
+  <p id="status">Model kontrol ediliyor</p>
+</section>
+
+<aside id="panel" aria-label="Plan ve odalar">
+  <header>
+    <strong>Kat Planından 3B Ev</strong>
+    <button class="icon" id="fold" aria-expanded="true" title="Paneli küçült"><svg><use href="#i-panel"/></svg><span class="sr">Paneli küçült</span></button>
+  </header>
+  <div id="plan">
+    <img id="img" alt="Yüklenen kat planı"><img id="ov" alt="">
+    <svg id="map" role="img" aria-label="Plan üzerinde odalar ve konumun"><g id="mrooms"></g><polyline id="trail"/><polyline id="route"/><g id="pts"></g>
+      <g id="me"><path id="cone"/><circle id="halo"/><circle id="dot"/></g></svg>
+  </div>
+  <div id="more">
+    <div class="keys"><span><i style="--c:var(--wall)"></i>Duvar</span><span><i style="--c:var(--door)"></i>Kapı</span><span><i style="--c:var(--win)"></i>Pencere</span>
+      <label class="sw"><input type="checkbox" id="tog" checked><span></span>Tahmin</label></div>
+    <p id="badge" hidden>Bu örnek elle hazırlandı, model tahmini değil.</p>
+    <section>
+      <div class="head"><h2>Odalar</h2><span id="total"></span></div>
+      <ul id="rooms"></ul>
+    </section>
+    <section>
+      <div class="head"><h2>Ölçek</h2><button class="link" id="pick">Ölçü gir</button></div>
+      <p id="sctxt"></p>
+      <form id="lenbox" hidden><label for="len">İşaretlediğin uzunluk</label><div class="row"><input id="len" type="number" min="0.1" step="0.01" placeholder="7,56"><span>m</span><button class="btn primary">Uygula</button></div></form>
+    </section>
+    <section id="hist" hidden><h2>Açılan planlar</h2><div id="thumbs"></div></section>
+    <div class="row foot"><label class="btn">Başka plan aç<input class="file" type="file" accept="image/png,image/jpeg"></label><button class="btn" data-sample>Örnek ev</button></div>
+  </div>
 </aside>
-<main><div id="view"></div><div id="tags"></div><div id="empty">3B ev burada görünecek</div>
-  <div id="tools" class="row" hidden><button data-v="orbit" aria-pressed="true">3B</button><button data-v="top" aria-pressed="false">Üstten</button><button data-v="walk" aria-pressed="false">İçinde gez</button></div>
-  <div id="hint" hidden></div></main>
-<script type="module">
-import * as T from "three";
-import {OrbitControls} from "./vendor/OrbitControls.js";
-const $=s=>document.querySelector(s),H=2.7,SILL=.9,TOP=2.1,EYE=1.6;
-let scene3,data,mode="orbit",blob=null,isSample=false,maskSize,picks=[],sel=-1;
-const box=$("#view"),R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;box.append(R.domElement);
-const S=new T.Scene();S.background=new T.Color(0xdde5e7);
-const cam=new T.PerspectiveCamera(50,1,.05,500),orb=new OrbitControls(cam,R.domElement);orb.enableDamping=true;
-S.add(new T.HemisphereLight(0xffffff,0xaab8bc,2.1));const sun=new T.DirectionalLight(0xfff3e0,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;S.add(sun,sun.target);
-const M={wall:new T.MeshStandardMaterial({color:0xf5f5f1,roughness:.95}),cap:new T.MeshStandardMaterial({color:0x2c3f47,roughness:1}),glass:new T.MeshStandardMaterial({color:0x6fb0ea,transparent:true,opacity:.42,roughness:.1,side:T.DoubleSide,depthWrite:false}),slab:new T.MeshStandardMaterial({color:0xc3ccce,roughness:1}),ground:new T.MeshStandardMaterial({color:0xd3dcde,roughness:1})};
-const FL=[0xd9b98c,0xb9cdbb,0xc2c8dc,0xdcc3b8,0xc9d0a8,0xb5d0d6,0xd8cfb0,0xcbbdd2];
-// Plan (x,y) -> Shape (x,-y) -> yere yatırınca (x, yükseklik, y)
-const shape=p=>{const v=a=>a.map(q=>new T.Vector2(q[0],-q[1]));const s=new T.Shape(v(p.outer));for(const h of p.holes||[])s.holes.push(new T.Path(v(h)));return s};
-function ext(p,y0,y1,mat){const g=new T.ExtrudeGeometry(shape(p),{depth:y1-y0,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,y0,0);const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m}
-function build(d){
-  if(scene3){S.remove(scene3);scene3.traverse(o=>{o.geometry?.dispose();if(o.userData.own)o.material.dispose()})}
-  const G=scene3=new T.Group(),W=[M.cap,M.wall];
-  d.footprint.forEach(p=>{const m=ext(p,-.15,-.01,M.slab);m.castShadow=false;G.add(m)});
-  d.walls.forEach(p=>G.add(ext(p,0,H,W)));
-  d.doors.forEach(p=>G.add(ext(p,TOP,H,W)));
-  d.windows.forEach(p=>{G.add(ext(p,0,SILL,W),ext(p,TOP,H,W));const g=ext(p,SILL,TOP,M.glass);g.castShadow=false;G.add(g)});
-  d.rooms.forEach((r,i)=>{const mat=new T.MeshStandardMaterial({color:FL[i%FL.length],roughness:1});const g=new T.ShapeGeometry(shape(r));g.rotateX(-Math.PI/2);const m=new T.Mesh(g,mat);m.receiveShadow=true;m.userData={room:i,own:true};G.add(m)});
-  const s=Math.max(...d.size_m),gr=new T.Mesh(new T.CircleGeometry(s*6,64),M.ground);gr.rotation.x=-Math.PI/2;gr.position.y=-.16;gr.receiveShadow=true;G.add(gr);
-  sun.position.set(-s*.6,s*1.3,s*.5);const c=sun.shadow.camera;c.left=c.bottom=-s;c.right=c.top=s;c.near=.1;c.far=s*4;c.updateProjectionMatrix();S.fog=new T.Fog(0xdde5e7,s*3.5,s*6);
-  S.add(G);$("#tags").replaceChildren(...d.rooms.map(r=>{const e=document.createElement("div");e.className="tag";e.textContent=`${r.area.toLocaleString("tr")} m²`;return e}));
-  $("#rooms").replaceChildren(...d.rooms.map((r,i)=>{const t=document.createElement("tr");t.className="r";t.tabIndex=0;t.innerHTML=`<td>Oda ${i+1}</td><td>${r.area.toLocaleString("tr")} m²</td>`;t.onclick=()=>pickRoom(i);t.onkeydown=e=>e.key==="Enter"&&pickRoom(i);return t}));
-  sel=-1;setMode(mode)}
-function pickRoom(i){sel=sel===i?-1:i;[...$("#rooms").rows].forEach((r,k)=>r.classList.toggle("on",k===sel));scene3.traverse(o=>{if(o.userData.room!==undefined)o.material.emissive.set(o.userData.room===sel?0x1c4f94:0)})}
-const HT={orbit:"Sürükle: döndür. Tekerlek: yakınlaş. Sağ tuş: kaydır.",top:"Sürükle: kaydır. Tekerlek: yakınlaş.",walk:"W A S D veya oklar: yürü. Fareyle sürükle: etrafa bak."};
-let yaw=0,pitch=0;const keys={};
-// Evin 8 köşesi de ekrana sığana kadar kamerayı uzaklaştırır
-function fit(dir){const[w,h]=data.size_m,d=new T.Vector3(...dir).normalize(),q=new T.Vector3();let k=Math.max(w,h)*.5;
-  for(let n=0;n<80;n++,k*=1.05){cam.position.copy(d).multiplyScalar(k);cam.lookAt(0,0,0);cam.updateMatrixWorld();let ok=true;
-    for(const x of[-w/2,w/2])for(const z of[-h/2,h/2])for(const y of[0,H]){q.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);if(q.z>-.1){ok=false;continue}q.applyMatrix4(cam.projectionMatrix);if(Math.abs(q.x)>.94||q.y>.82||q.y<-.84)ok=false}
-    if(ok)break}}
-function setMode(m){mode=m;document.querySelectorAll("#tools button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===m));$("#hint").textContent=HT[m];
-  const[w,h]=data.size_m;orb.enabled=m!=="walk";orb.enableRotate=m==="orbit";orb.mouseButtons.LEFT=m==="top"?T.MOUSE.PAN:T.MOUSE.ROTATE;orb.maxPolarAngle=Math.PI/2-.04;cam.fov=m==="walk"?70:50;cam.updateProjectionMatrix();
-  if(m==="walk"){const r=data.rooms[0],p=r?r.label:[0,0];cam.position.set(p[0],EYE,p[1]);let best=1e9;yaw=0;for(const o of[...data.windows,...data.doors]){const x=o.outer.reduce((t,q)=>t+q[0],0)/4,y=o.outer.reduce((t,q)=>t+q[1],0)/4,dx=x-p[0],dy=y-p[1],d=Math.hypot(dx,dy);let ok=true;for(let k=.1;k<d-.4;k+=.1)if(hit(p[0]+dx/d*k,p[1]+dy/d*k)){ok=false;break}if(ok&&d<best){best=d;yaw=Math.atan2(-dx,-dy)}}pitch=-.05}
-  else{orb.target.set(0,0,0);fit(m==="top"?[0,1,.001]:[-.24,.76,.63]);orb.update()}}
-const inR=(x,y,a)=>{let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++)if((a[i][1]>y)!==(a[j][1]>y)&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])c=!c;return c};
-const inP=(x,y,p)=>inR(x,y,p.outer)&&!(p.holes||[]).some(h=>inR(x,y,h));
-const hit=(x,y)=>data.walls.some(p=>inP(x,y,p))||data.windows.some(p=>inP(x,y,p));
-const free=(x,y)=>![[0,0],[.2,0],[-.2,0],[0,.2],[0,-.2]].some(([a,b])=>hit(x+a,y+b));
-addEventListener("keydown",e=>{if(mode==="walk"&&data&&e.target.tagName!=="INPUT"){keys[e.code]=1;if(e.code.startsWith("Arrow"))e.preventDefault()}});addEventListener("keyup",e=>delete keys[e.code]);addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
-let drag=null;R.domElement.addEventListener("pointerdown",e=>{if(mode==="walk"){drag=[e.clientX,e.clientY];R.domElement.setPointerCapture(e.pointerId)}});R.domElement.addEventListener("pointermove",e=>{if(drag){yaw+=(e.clientX-drag[0])*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]}});addEventListener("pointerup",()=>drag=null);
-function size(){const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}new ResizeObserver(size).observe(box);size();
-let last=performance.now();const v=new T.Vector3();
-function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(data){
-  if(mode==="walk"){const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),k=dt*2.6/(Math.hypot(f,r)||1),dx=(-Math.sin(yaw)*f+Math.cos(yaw)*r)*k,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*r)*k,p=cam.position;if(free(p.x+dx,p.z))p.x+=dx;if(free(p.x,p.z+dz))p.z+=dz;cam.rotation.set(pitch,yaw,0,"YXZ")}else orb.update();
-  R.render(S,cam);const W=box.clientWidth,Hh=box.clientHeight;[...$("#tags").children].forEach((e,i)=>{const l=data.rooms[i].label;v.set(l[0],.05,l[1]).project(cam);const ok=mode!=="walk"&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;e.hidden=!ok;if(ok)e.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*Hh}px) translate(-50%,-50%)`})}
-  requestAnimationFrame(frame)}requestAnimationFrame(frame);
-const say=(t,err)=>{const m=$("#msg");m.hidden=!t;m.textContent=t||"";m.classList.toggle("err",!!err)};
-async function run(mpp){say("Plan inceleniyor");try{let r;if(isSample)r=await fetch("api/sample"+(mpp?`?meters_per_px=${mpp}`:""));else{const f=new FormData();f.append("file",blob);if(mpp)f.append("meters_per_px",mpp);r=await fetch("api/analyze",{method:"POST",body:f})}
-  const j=await r.json();if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:"Plan işlenemedi.");
-  data=j.scene;maskSize=j.mask_size;$("#ov").src=j.overlay;["#res","#sc","#rm","#tools","#hint"].forEach(s=>$(s).hidden=false);$("#empty").hidden=true;
-  const[w,h]=data.size_m,L=n=>n.toLocaleString("tr");$("#sctxt").textContent=`${L(w)} × ${L(h)} m. `+({"kapı":"Kapılar 0,9 m sayılarak tahmin edildi.","ölçü":"Verdiğin ölçüye göre hesaplandı.","varsayılan":"Yeterli kapı bulunamadı, uzun kenar 10 m sayıldı."})[data.scale_source];
-  say(isSample?"Bu örnek elle hazırlandı, model tahmini değil.":"");build(data)}catch(e){say(e instanceof TypeError?"Sunucuya ulaşılamadı. main.py çalışıyor mu?":e.message,true)}}
-function open(f){if(!f)return;if(!/^image\/(png|jpeg)$/.test(f.type))return say("PNG veya JPG yükle.",true);blob=f;isSample=false;$("#img").src=URL.createObjectURL(f);reset();run()}
-$("#file").onchange=e=>{open(e.target.files[0]);e.target.value=""};$("#sample").onclick=()=>{isSample=true;$("#img").src="ornek_plan.png";reset();run()};
-const D=$("#drop");D.ondragover=e=>{e.preventDefault();D.classList.add("over")};D.ondragleave=()=>D.classList.remove("over");D.ondrop=e=>{e.preventDefault();D.classList.remove("over");open(e.dataTransfer.files[0])};
-$("#tog").onclick=e=>{const on=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",on);$("#ov").hidden=!on};
-document.querySelectorAll("#tools button").forEach(b=>b.onclick=()=>{setMode(b.dataset.v);b.blur()});
-function reset(){picks=[];$("#pts").innerHTML="";$("#lenbox").hidden=true;$("#plan").classList.remove("pick")}
-$("#pick").onclick=()=>{reset();$("#plan").classList.add("pick");say("Planda uzunluğunu bildiğin duvarın iki ucuna tıkla.")};
-$("#plan").onclick=e=>{if(!$("#plan").classList.contains("pick"))return;const b=$("#plan").getBoundingClientRect();picks.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);const c=picks.map(p=>[p[0]*100,p[1]*100]);
-  $("#pts").innerHTML=c.length<2?`<path d="M${c[0]}h.01" stroke="#c22" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`:`<path d="M${c[0]}L${c[1]}" stroke="#c22" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
-  if(picks.length===2){$("#plan").classList.remove("pick");$("#lenbox").hidden=false;$("#len").focus();say("Bu uzunluğu metre olarak yaz.")}};
-$("#apply").onclick=()=>{const m=+$("#len").value,px=Math.hypot((picks[0][0]-picks[1][0])*maskSize[0],(picks[0][1]-picks[1][1])*maskSize[1]);if(!(m>0)||px<5)return say("Geçerli bir uzunluk gir.",true);reset();run(m/px)};
-$("#len").onkeydown=e=>e.key==="Enter"&&$("#apply").click();
-fetch("api/status").then(r=>r.json()).then(s=>$("#status").textContent=s.ready?`Model hazır: ${s.arch==="unet"?"U-Net":"ResNet34 U-Net"}`:"Model yüklü değil. Örnek evi deneyebilirsin.").catch(()=>$("#status").textContent="Sunucuya ulaşılamadı.");
-window.__t={setMode,cam,get d(){return data},free};
-</script></body></html>
+
+<div id="where" aria-live="polite"></div>
+
+<nav id="modes" aria-label="Görünüm">
+  <span id="pill"></span>
+  <button data-v="orbit" aria-pressed="true" title="1"><svg><use href="#i-cube"/></svg>Maket</button>
+  <button data-v="top" aria-pressed="false" title="2"><svg><use href="#i-top"/></svg>Üstten</button>
+  <button data-v="walk" aria-pressed="false" title="3"><svg><use href="#i-walk"/></svg>İçinde gez</button>
+  <button id="tour" aria-pressed="false" title="T"><svg><use href="#i-tour"/></svg><span>Evi dolaş</span></button>
+</nav>
+<p id="hint"></p>
+
+<div id="tools">
+  <button class="icon" id="bview" aria-expanded="false" aria-controls="pview" title="Görünüm ayarları"><svg><use href="#i-view"/></svg><span class="sr">Görünüm ayarları</span></button>
+  <button class="icon" id="bsave" aria-expanded="false" aria-controls="psave" title="Kaydet"><svg><use href="#i-save"/></svg><span class="sr">Kaydet</span></button>
+  <button class="icon" id="bfull" title="Tam ekran"><svg><use href="#i-full"/></svg><span class="sr">Tam ekran</span></button>
+  <div class="pop" id="pview" hidden>
+    <label class="range"><span>Gün ışığı</span><output id="hour">10.30</output><input type="range" id="sun" min="7" max="19" step="0.1" value="10.5"></label>
+    <label class="sw"><input type="checkbox" id="onfloor"><span></span>Planı zemine ser</label>
+    <label class="sw"><input type="checkbox" id="labels" checked><span></span>Oda etiketleri</label>
+  </div>
+  <div class="pop" id="psave" hidden>
+    <button class="item" id="shot">Görüntü kaydet <small>PNG</small></button>
+    <button class="item" id="glb">3B modeli indir <small>GLB, Blender ile açılır</small></button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="dropzone">Planı buraya bırak</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
